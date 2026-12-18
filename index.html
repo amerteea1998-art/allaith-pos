@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معرض الليث للأجهزة الكهربائية - POS</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f4f6f8; color: #111827; }
+    header { background: #0f172a; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; background: #334155; }
+    .badge.ok { background: #15803d; }
+    main { max-width: 900px; margin: 18px auto; padding: 0 14px; display: grid; gap: 14px; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { background: #0f172a; color: #fff; border: none; cursor: pointer; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: right; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>معرض الليث للأجهزة الكهربائية</strong>
+    <span id="statusBadge" class="badge">جاري الفحص...</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h3>إضافة منتج (products)</h3>
+      <div class="row">
+        <input id="prodName" placeholder="اسم الجهاز" />
+        <input id="prodPrice" type="number" placeholder="السعر" />
+        <input id="prodQty" type="number" placeholder="الكمية" />
+        <button onclick="addProduct()">حفظ</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>المنتجات الحالية</h3>
+      <table>
+        <thead>
+          <tr><th>الاسم</th><th>السعر</th><th>الكمية</th></tr>
+        </thead>
+        <tbody id="productsBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+    const badge = document.getElementById("statusBadge");
+    const sb = (SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_PROJECT_REF"))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    async function loadProducts() {
+      if (!sb) {
+        badge.textContent = "بانتظار مفاتيح Supabase";
+        return;
+      }
+      const { data, error } = await sb.from("products").select("*").order("id", { ascending: false });
+      if (error) {
+        badge.textContent = "خطأ اتصال Supabase";
+        return;
+      }
+      badge.textContent = "متصل أونلاين بـ Supabase";
+      badge.classList.add("ok");
+
+      const tbody = document.getElementById("productsBody");
+      tbody.innerHTML = (data || []).map(p =>
+        `<tr><td>${p.name ?? ""}</td><td>${p.price ?? ""}</td><td>${p.qty ?? p.stock ?? ""}</td></tr>`
+      ).join("");
+    }
+
+    async function addProduct() {
+      if (!sb) return alert("أدخل SUPABASE_URL و SUPABASE_ANON_KEY أولاً");
+      const name = document.getElementById("prodName").value.trim();
+      const price = Number(document.getElementById("prodPrice").value || 0);
+      const qty = Number(document.getElementById("prodQty").value || 0);
+      if (!name) return alert("اكتب اسم الجهاز");
+
+      const { error } = await sb.from("products").insert([{ name, price, qty }]);
+      if (error) return alert("تعذر الحفظ: " + error.message);
+
+      document.getElementById("prodName").value = "";
+      document.getElementById("prodPrice").value = "";
+      document.getElementById("prodQty").value = "";
+      await loadProducts();
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>
