@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معرض الليث للأجهزة الكهربائية — POS</title>
+  <style>
+    :root {
+      --bg: #070d1a;
+      --surface: #0f172a;
+      --surface-2: #162033;
+      --card: #1b273d;
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.34);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --sky: #38bdf8;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.14), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      line-height: 1.5;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 13, 26, 0.86);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      letter-spacing: -0.2px;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .status-chip.locked {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.38);
+    }
+
+    /* KPI Strip */
+    .kpis {
+      max-width: 1280px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 720px) { .kpis { grid-template-columns: 1fr; } }
+
+    .kpi {
+      background: linear-gradient(180deg, rgba(22, 32, 51, 0.9), rgba(15, 23, 42, 0.9));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kpi span { color: var(--muted); font-size: 0.84rem; }
+    .kpi strong { font-size: 1.05rem; color: var(--text); }
+
+    /* Main Layout */
+    .layout {
+      max-width: 1280px;
+      margin: 14px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-head h2 { margin: 0; font-size: 1.05rem; }
+
+    /* Inputs & Buttons */
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+
+    input, button {
+      border-radius: 12px;
+      font-size: 0.94rem;
+      min-height: 46px;
+      transition: 0.16s ease;
+    }
+
+    input {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 13px;
+      flex: 1;
+      min-width: 130px;
+    }
+    input::placeholder { color: #64748b; }
+    input:focus {
+      outline: none;
+      border-color: var(--sky);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    button {
+      border: none;
+      padding: 10px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+      color: #022c22;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+    button:active:not(:disabled) { transform: translateY(0); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    button.sky { background: linear-gradient(135deg, #7dd3fc, var(--sky)); color: #082f49; }
+    button.amber { background: rgba(245, 158, 11, 0.16); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
+    button.rose { background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+    button.ghost { background: rgba(255, 255, 255, 0.03); color: var(--text); border: 1px solid var(--border-strong); }
+
+    .add-box {
+      background: rgba(22, 32, 51, 0.65);
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .add-title { font-size: 0.84rem; color: var(--muted); margin-bottom: 8px; font-weight: 700; }
+
+    /* Scanner */
+    .scanner {
+      display: none;
+      margin-bottom: 14px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: #020617;
+    }
+    .scanner.active { display: block; }
+    video { width: 100%; max-height: 260px; object-fit: cover; display: block; }
+    .scanner-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      background: #0b1324;
+      font-size: 0.85rem;
+    }
+
+    /* Product Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 12px;
+    }
+
+    .product {
+      background: linear-gradient(180deg, var(--card), var(--surface-2));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .product:hover { border-color: var(--border-strong); }
+
+    .product-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .product-name { font-weight: 800; font-size: 0.98rem; }
+    .product-code { color: var(--muted); font-size: 0.79rem; margin-top: 3px; }
+
+    .stock-tag {
+      white-space: nowrap;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+    }
+    .stock-tag.low { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .stock-tag.out { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
+
+    .product-price { font-size: 1.05rem; font-weight: 900; color: #f8fafc; }
+    .product-actions { display: flex; gap: 7px; }
+    .product-actions > button:first-child { flex: 1; }
+
+    /* Cart Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+
+    .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; }
+    .qty-ctrl button { min-height: 32px; width: 32px; padding: 0; border-radius: 8px; }
+
+    .total-card {
+      margin-top: 14px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .total-card span { color: #cbd5e1; font-size: 0.95rem; }
+    .total-card strong { font-size: 1.25rem; color: #6ee7b7; }
+
+    /* Receipt */
+    .receipt {
+      display: none;
+      margin-top: 16px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 18px;
+      border: 2px dashed #0f172a;
+    }
+    .receipt.show { display: block; }
+    .receipt h3 { margin: 0; text-align: center; font-size: 1.12rem; }
+    .receipt-sub { text-align: center; font-size: 0.82rem; color: #475569; margin: 5px 0 12px; }
+
+    /* Mobile Sticky Bar */
+    .sticky {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 35;
+      backdrop-filter: blur(12px);
+      background: rgba(7, 13, 26, 0.92);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .topbar, .kpis, .layout > .panel:first-child, .no-print, .sticky { display: none !important; }
+      .layout { display: block; margin: 0; padding: 0; }
+      .panel { border: none; box-shadow: none; background: #fff; padding: 0; }
+      #invoiceMain { display: none; }
+      .receipt { display: block !important; border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>معرض الليث للأجهزة الكهربائية</h1>
+        <p>بغداد • الأمين الثانية، شارع النواب مقابل راد الواسطي • 07728016335 / 07759685418 / 07755968541</p>
+      </div>
+      <div class="topbar-controls">
+        <div class="status-chip locked" id="pinBadge">PIN: مقفل</div>
+        <button class="amber" style="min-height:38px;padding:6px 12px;" onclick="togglePinSession()" id="pinBtn">فتح PIN</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="kpis no-print">
+    <div class="kpi"><span>عدد المواد</span><strong id="kpiItems">0</strong></div>
+    <div class="kpi"><span>قيمة المخزون</span><strong id="kpiValue">0 د.ع</strong></div>
+    <div class="kpi"><span>مواد قريبة للنفاد</span><strong id="kpiLow" style="color:#fcd34d;">0</strong></div>
+  </section>
+
+  <main class="layout">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>أغراض المحل</h2>
+        <button class="ghost no-print" style="min-height:36px;padding:5px 11px;font-size:0.84rem;" onclick="toggleLowFilter()" id="lowFilterBtn">عرض النواقص</button>
+      </div>
+
+      <div class="row no-print">
+        <input id="barcodeSearch" placeholder="امسح الباركود أو ابحث باسم الغرض..." oninput="handleSearchOrScan()" onkeydown="if(event.key==='Enter') scanExactBarcode()" />
+        <button class="sky" onclick="toggleCameraScanner()">قارئ باركود</button>
+      </div>
+
+      <div class="scanner no-print" id="scannerBox">
+        <video id="video" playsinline muted></video>
+        <div class="scanner-foot">
+          <span id="scannerStatus">وجّه الكاميرا نحو الباركود...</span>
+          <button class="rose" style="min-height:34px;padding:5px 11px;" onclick="stopCameraScanner()">إيقاف</button>
+        </div>
+      </div>
+
+      <div class="add-box no-print">
+        <div class="add-title">إضافة غرض جديد للمحل (محمي بـ PIN)</div>
+        <div class="row" style="margin-bottom:0;">
+          <input id="pBarcode" placeholder="الباركود (اختياري)" />
+          <input id="pName" placeholder="اسم الغرض" />
+          <input id="pPrice" type="number" placeholder="السعر (د.ع)" />
+          <input id="pQty" type="number" placeholder="العدد" value="1" style="max-width:92px;" />
+          <button onclick="addProduct()">إضافة</button>
+        </div>
+      </div>
+
+      <div class="grid" id="productsGrid"></div>
+    </section>
+
+    <section class="panel" id="invoiceSection">
+      <div id="invoiceMain">
+        <div class="panel-head">
+          <h2>فاتورة البيع</h2>
+          <button class="ghost no-print" style="min-height:36px;padding:5px 11px;font-size:0.84rem;" onclick="clearCart()">تفريغ</button>
+        </div>
+
+        <div class="row no-print">
+          <input id="custName" placeholder="اسم الزبون (اختياري)" />
+          <input id="custPhone" placeholder="رقم الهاتف (اختياري)" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>الغرض</th><th>العدد</th><th>السعر</th><th>المجموع</th><th class="no-print"></th></tr>
+            </thead>
+            <tbody id="cartBody"></tbody>
+          </table>
+        </div>
+
+        <div class="total-card">
+          <span>الإجمالي النهائي</span>
+          <strong id="cartTotal">0 د.ع</strong>
+        </div>
+
+        <div class="row no-print" style="margin-top:12px;">
+          <button onclick="completeSale()" style="flex:100%;">إتمام البيع + خصم من المحل + إصدار وصل</button>
+        </div>
+      </div>
+
+      <div class="receipt" id="receiptBox">
+        <h3>معرض الليث للأجهزة الكهربائية</h3>
+        <div class="receipt-sub">
+          بغداد • الأمين الثانية، شارع النواب مقابل راد الواسطي<br>
+          هاتف: 07728016335 / 07759685418 / 07755968541
+        </div>
+        <div id="receiptInfo" style="font-size:0.85rem;margin-bottom:10px;border-top:1px solid #cbd5e1;padding-top:8px;"></div>
+        <table style="color:#0f172a;">
+          <thead>
+            <tr><th style="color:#334155;">الغرض</th><th style="color:#334155;">العدد</th><th style="color:#334155;">المجموع</th></tr>
+          </thead>
+          <tbody id="receiptItems"></tbody>
+        </table>
+        <div style="display:flex;justify-content:space-between;font-weight:900;font-size:1.05rem;margin-top:10px;border-top:1px solid #0f172a;padding-top:8px;">
+          <span>الإجمالي المدفوع:</span>
+          <span id="receiptTotal">0 د.ع</span>
+        </div>
+        <div class="row no-print" style="margin-top:12px;">
+          <button class="sky" onclick="window.print()" style="flex:1;">طباعة الوصل</button>
+          <button class="ghost" style="color:#0f172a;border-color:#0f172a;flex:1;" onclick="hideReceipt()">إغلاق</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="sticky no-print">
+    <div>
+      <div style="font-size:0.8rem;color:var(--muted);">السلة: <strong id="stickyQty" style="color:#fff;">0</strong> غرض</div>
+      <div style="font-weight:900;color:#6ee7b7;" id="stickyTotal">0 د.ع</div>
+    </div>
+    <button class="sky" onclick="document.getElementById('invoiceSection').scrollIntoView({behavior:'smooth'})">عرض الفاتورة</button>
+  </div>
+
+  <script>
+    const KEY = "allaith_pos_cash_v1";
+    const POS_PIN = "1234";
+    const PIN_TTL_MS = 10 * 60 * 1000;
+
+    const initialProducts = [
+      { id: 1, barcode: "1001", name: "ثلاجة بابين 18 قدم", price: 850000, qty: 6 },
+      { id: 2, barcode: "1002", name: "غسالة حوضين 12 كغم", price: 310000, qty: 10 },
+      { id: 3, barcode: "1003", name: "سبلت إنفرتر 2 طن", price: 920000, qty: 5 },
+      { id: 4, barcode: "1004", name: "طباخ 5 عيون أمان كامل", price: 460000, qty: 8 }
+    ];
+
+    let products = JSON.parse(localStorage.getItem(KEY)) || initialProducts;
+    let cart = [];
+    let stream = null;
+    let scanTimer = null;
+    let pinUnlockedUntil = 0;
+    let onlyLowStock = false;
+
+    const fmt = n => Number(n || 0).toLocaleString("en-US") + " د.ع";
+
+    function isPinUnlocked() { return Date.now() < pinUnlockedUntil; }
+
+    function updatePinUI() {
+      const badge = document.getElementById("pinBadge");
+      const btn = document.getElementById("pinBtn");
+      const unlocked = isPinUnlocked();
+      badge.textContent = unlocked ? "PIN: مفتوح" : "PIN: مقفل";
+      badge.classList.toggle("locked", !unlocked);
+      btn.textContent = unlocked ? "قفل PIN" : "فتح PIN";
+    }
+
+    function togglePinSession() {
+      if (isPinUnlocked()) { pinUnlockedUntil = 0; updatePinUI(); return; }
+      requirePin(() => {});
+    }
+
+    function requirePin(action) {
+      if (isPinUnlocked()) return action();
+      const entered = prompt("أدخل رمز PIN لمتابعة العملية:");
+      if (entered === null) return;
+      if (entered.trim() !== POS_PIN) return alert("رمز PIN غير صحيح");
+      pinUnlockedUntil = Date.now() + PIN_TTL_MS;
+      updatePinUI();
+      action();
+    }
+
+    function save() { localStorage.setItem(KEY, JSON.stringify(products)); }
+
+    function toggleLowFilter() {
+      onlyLowStock = !onlyLowStock;
+      const btn = document.getElementById("lowFilterBtn");
+      btn.textContent = onlyLowStock ? "عرض الكل" : "عرض النواقص";
+      btn.classList.toggle("amber", onlyLowStock);
+      renderProducts();
+    }
+
+    function addProduct() {
+      requirePin(() => {
+        const barcode = document.getElementById("pBarcode").value.trim() || String(Date.now()).slice(-6);
+        const name = document.getElementById("pName").value.trim();
+        const price = Number(document.getElementById("pPrice").value);
+        const qty = Number(document.getElementById("pQty").value);
+        if (!name || price <= 0 || qty <= 0) return alert("اكتب اسم الغرض والسعر والعدد بشكل صحيح");
+        products.unshift({ id: Date.now(), barcode, name, price, qty });
+        save();
+        document.getElementById("pBarcode").value = "";
+        document.getElementById("pName").value = "";
+        document.getElementById("pPrice").value = "";
+        document.getElementById("pQty").value = "1";
+        renderProducts();
+      });
+    }
+
+    function editPrice(id) {
+      requirePin(() => {
+        const prod = products.find(p => p.id === id);
+        if (!prod) return;
+        const input = prompt(`تعديل سعر (${prod.name}) بالدينار العراقي:`, String(prod.price));
+        if (input === null) return;
+        const newPrice = Number(input);
+        if (!Number.isFinite(newPrice) || newPrice <= 0) return alert("أدخل سعراً صحيحاً أكبر من صفر");
+        prod.price = newPrice;
+        cart.forEach(c => { if (c.id === id) c.price = newPrice; });
+        save();
+        renderProducts();
+        renderCart();
+      });
+    }
+
+    function addToCartById(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod || prod.qty <= 0) return alert("هذا الغرض خلص من المحل");
+      const existing = cart.find(c => c.id === id);
+      if (existing) {
+        if (existing.qty >= prod.qty) return alert("وصلت للحد الأقصى الموجود بالمحل");
+        existing.qty++;
+      } else {
+        cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function changeCartQty(id, delta) {
+      const item = cart.find(c => c.id === id);
+      const prod = products.find(p => p.id === id);
+      if (!item || !prod) return;
+      const next = item.qty + delta;
+      if (next <= 0) {
+        cart = cart.filter(c => c.id !== id);
+      } else if (next > prod.qty) {
+        return alert("العدد يتجاوز الموجود بالمحل");
+      } else {
+        item.qty = next;
+      }
+      renderCart();
+    }
+
+    function scanExactBarcode() {
+      const code = document.getElementById("barcodeSearch").value.trim();
+      if (!code) return;
+      const prod = products.find(p => String(p.barcode) === code);
+      if (prod) {
+        addToCartById(prod.id);
+        document.getElementById("barcodeSearch").value = "";
+        renderProducts();
+      }
+    }
+
+    function handleSearchOrScan() {
+      renderProducts();
+      scanExactBarcode();
+    }
+
+    async function toggleCameraScanner() {
+      const box = document.getElementById("scannerBox");
+      if (box.classList.contains("active")) return stopCameraScanner();
+      if (!("BarcodeDetector" in window)) {
+        return alert("متصفحك ما يدعم قراءة الباركود بالكاميرا مباشرة؛ استخدم البحث أو سكانر خارجي.");
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        const video = document.getElementById("video");
+        video.srcObject = stream;
+        await video.play();
+        box.classList.add("active");
+        const detector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "code_128", "code_39", "qr_code", "upc_a"] });
+        scanTimer = setInterval(async () => {
+          try {
+            const codes = await detector.detect(video);
+            if (codes.length) {
+              const code = codes[0].rawValue;
+              const prod = products.find(p => String(p.barcode) === String(code));
+              if (prod) {
+                addToCartById(prod.id);
+                document.getElementById("scannerStatus").textContent = `تمت إضافة: ${prod.name}`;
+              } else {
+                document.getElementById("barcodeSearch").value = code;
+                document.getElementById("scannerStatus").textContent = `باركود غير مسجل: ${code}`;
+                renderProducts();
+              }
+            }
+          } catch {}
+        }, 450);
+      } catch {
+        alert("تعذر فتح الكاميرا. تأكد من إعطاء صلاحية الكاميرا في سفاري.");
+      }
+    }
+
+    function stopCameraScanner() {
+      clearInterval(scanTimer);
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      document.getElementById("scannerBox").classList.remove("active");
+    }
+
+    function removeCartItem(id) {
+      cart = cart.filter(c => c.id !== id);
+      renderCart();
+    }
+
+    function clearCart() {
+      requirePin(() => { cart = []; renderCart(); });
+    }
+
+    function completeSale() {
+      requirePin(() => {
+        if (!cart.length) return alert("الفاتورة فارغة");
+        const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+        const cust = document.getElementById("custName").value.trim() || "زبون";
+        const phone = document.getElementById("custPhone").value.trim() || "—";
+        const receiptNo = "LTH-" + String(Date.now()).slice(-6);
+        const dateStr = new Date().toLocaleString("ar-IQ");
+
+        cart.forEach(item => {
+          const prod = products.find(p => p.id === item.id);
+          if (prod) prod.qty = Math.max(0, prod.qty - item.qty);
+        });
+        save();
+
+        document.getElementById("receiptInfo").innerHTML =
+          `رقم الوصل: <strong>${receiptNo}</strong><br>التاريخ: ${dateStr}<br>الزبون: ${cust} | الهاتف: ${phone}`;
+        document.getElementById("receiptItems").innerHTML = cart.map(c =>
+          `<tr><td>${c.name}</td><td>${c.qty}</td><td>${fmt(c.price * c.qty)}</td></tr>`
+        ).join("");
+        document.getElementById("receiptTotal").textContent = fmt(total);
+        document.getElementById("receiptBox").classList.add("show");
+
+        cart = [];
+        renderProducts();
+        renderCart();
+      });
+    }
+
+    function hideReceipt() { document.getElementById("receiptBox").classList.remove("show"); }
+
+    function renderKPIs() {
+      const totalValue = products.reduce((s, p) => s + p.price * p.qty, 0);
+      const lowCount = products.filter(p => p.qty <= 2).length;
+      document.getElementById("kpiItems").textContent = products.length;
+      document.getElementById("kpiValue").textContent = fmt(totalValue);
+      document.getElementById("kpiLow").textContent = lowCount;
+    }
+
+    function renderProducts() {
+      renderKPIs();
+      const q = document.getElementById("barcodeSearch").value.trim().toLowerCase();
+      const list = products.filter(p => {
+        const match = p.name.toLowerCase().includes(q) || String(p.barcode).toLowerCase().includes(q);
+        return onlyLowStock ? (match && p.qty <= 2) : match;
+      });
+
+      document.getElementById("productsGrid").innerHTML = list.map(p => {
+        const cls = p.qty === 0 ? "out" : (p.qty <= 2 ? "low" : "");
+        const label = p.qty === 0 ? "نفد" : `بالمحل: ${p.qty}`;
+        return `
+          <div class="product">
+            <div>
+              <div class="product-top">
+                <div>
+                  <div class="product-name">${p.name}</div>
+                  <div class="product-code">باركود: ${p.barcode}</div>
+                </div>
+                <span class="stock-tag ${cls}">${label}</span>
+              </div>
+              <div class="product-price" style="margin-top:10px;">${fmt(p.price)}</div>
+            </div>
+            <div class="product-actions">
+              <button onclick="addToCartById(${p.id})" ${p.qty <= 0 ? "disabled" : ""}>
+                ${p.qty > 0 ? "+ إضافة للفاتورة" : "نفد"}
+              </button>
+              <button class="ghost" style="padding:10px;" onclick="editPrice(${p.id})">السعر</button>
+            </div>
+          </div>
+        `;
+      }).join("") || `<div style="color:var(--muted);grid-column:1/-1;text-align:center;padding:24px;">ماكو مواد مطابقة.</div>`;
+    }
+
+    function renderCart() {
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("cartBody").innerHTML = cart.map(c => `
+        <tr>
+          <td>${c.name}</td>
+          <td>
+            <div class="qty-ctrl">
+              <button class="ghost" onclick="changeCartQty(${c.id}, -1)">-</button>
+              <strong>${c.qty}</strong>
+              <button class="ghost" onclick="changeCartQty(${c.id}, 1)">+</button>
+            </div>
+          </td>
+          <td>${fmt(c.price)}</td>
+          <td>${fmt(c.price * c.qty)}</td>
+          <td class="no-print"><button class="rose" style="min-height:32px;padding:4px 8px;" onclick="removeCartItem(${c.id})">X</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px;">السلة فارغة — امسح باركود أو أضف غرض.</td></tr>`;
+      document.getElementById("cartTotal").textContent = fmt(total);
+      document.getElementById("stickyQty").textContent = count;
+      document.getElementById("stickyTotal").textContent = fmt(total);
+    }
+
+    setInterval(updatePinUI, 15000);
+    updatePinUI();
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
